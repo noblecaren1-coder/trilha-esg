@@ -777,9 +777,27 @@ $('#btnComecar').addEventListener('click', () => {
 });
 
 /* =========================================================
+   CONTAGEM DE ACESSOS (anônima, sem dados pessoais)
+   ========================================================= */
+function contar(chave){
+  try{
+    if(location.hostname !== 'noblecaren1-coder.github.io') return;
+    fetch('https://abacus.jasoncameron.dev/hit/trilha-esg-unifal/'+chave, {mode:'no-cors', keepalive:true}).catch(()=>{});
+  }catch(e){}
+}
+function contarVisita(){
+  try{
+    if(localStorage.getItem('tesg_visita')) return;
+    localStorage.setItem('tesg_visita','1');
+  }catch(e){}
+  contar('visitas');
+}
+
+/* =========================================================
    PARTIDA
    ========================================================= */
 function newGame(nomes){
+  contar('partidas');
   guiaGame = null; pendente = null;
   G = {
     players: nomes.map((nome,i) => ({
@@ -1181,7 +1199,7 @@ function boot(d){
   if(d && d.G){
     G = d.G; G.phase = 'roll'; rolling = false; guiaGame = null; pendente = null;
     buildBoard(); showScreen('game'); startTurn();
-  } else { showScreen('home'); }
+  } else { showScreen('home'); contarVisita(); }
 }
 (window.claude && window.claude.hot && window.claude.hot.ready) ? window.claude.hot.ready(boot) : boot((window.claude && window.claude.hot && window.claude.hot.data) || {});
 </script>
