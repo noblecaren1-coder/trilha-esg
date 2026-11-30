@@ -232,6 +232,10 @@ details[open] summary::after{content:'−'}
       <div class="acoes">
         <button class="btn primary block" id="btnJogar" type="button">Jogar agora</button>
       </div>
+      <p id="contagem" class="nota" style="display:none;margin:16px 0 0;align-items:center;justify-content:center;gap:8px;text-align:center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17.5 14c2.6 0 4.5 1.8 4.5 4.5"/></svg>
+        <span id="contagemTxt"></span>
+      </p>
     </div>
 
     <div class="pilares">
@@ -785,6 +789,17 @@ function contar(chave){
     fetch('https://abacus.jasoncameron.dev/hit/trilha-esg-unifal/'+chave, {mode:'no-cors', keepalive:true}).catch(()=>{});
   }catch(e){}
 }
+function mostrarContagem(){
+  const base='https://abacus.jasoncameron.dev/get/trilha-esg-unifal/';
+  const pegar=k=>fetch(base+k).then(r=>r.json()).then(j=>Number(j.value)).catch(()=>null);
+  Promise.all([pegar('visitas'),pegar('partidas')]).then(([v,p])=>{
+    if(v===null || isNaN(v)) return;
+    const f=n=>n.toLocaleString('pt-BR');
+    let t=f(v)+(v===1?' pessoa já acessou':' pessoas já acessaram');
+    if(p!==null && !isNaN(p)) t+=' · '+f(p)+(p===1?' partida iniciada':' partidas iniciadas');
+    const el=document.getElementById('contagem'); document.getElementById('contagemTxt').textContent=t; el.style.display='flex';
+  });
+}
 function contarVisita(){
   try{
     if(localStorage.getItem('tesg_visita')) return;
@@ -1199,7 +1214,7 @@ function boot(d){
   if(d && d.G){
     G = d.G; G.phase = 'roll'; rolling = false; guiaGame = null; pendente = null;
     buildBoard(); showScreen('game'); startTurn();
-  } else { showScreen('home'); contarVisita(); }
+  } else { showScreen('home'); contarVisita(); mostrarContagem(); }
 }
 (window.claude && window.claude.hot && window.claude.hot.ready) ? window.claude.hot.ready(boot) : boot((window.claude && window.claude.hot && window.claude.hot.data) || {});
 </script>
